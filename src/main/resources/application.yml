@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: lucid-data-guardian-agent
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/guardian_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: guardian-agent-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+# LangChain4j Ollama
+langchain4j:
+  ollama:
+    base-url: http://localhost:11434
+    model-name: llama3.1
+    timeout: 120s
+    temperature: 0.0
+    num-predict: 2048
+    log-requests: true
+    log-responses: true
+
+# Guardian Agent Config
+guardian:
+  kafka:
+    topic: sf.inbound.events
+  salesforce:
+    mock-mode: true           # set false when real SF connected
+    base-url: http://localhost:8099/mock-salesforce
+  notification:
+    slack-enabled: false      # enable when Slack webhook configured
+    log-only: true
+  rules:
+    price-conflict-threshold: 100   # flag if price diff > $100
+    duplicate-window-minutes: 60    # flag duplicate leads within 60 min
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.lucid.guardian: DEBUG
+    dev.langchain4j: DEBUG
